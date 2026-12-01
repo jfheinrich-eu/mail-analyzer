@@ -10,15 +10,15 @@ readme = "README.md"
 requires-python = ">=3.12"
 
 dependencies = [
-    "click==8.1.8",
+    "click==8.5.1",
     "cryptography==50.0.2",
     "msal==1.39.0",
     "requests==2.34.2",
-    "sqlalchemy==2.0.36",
+    "sqlalchemy==2.1.9",
     "python-dotenv==1.2.4",
-    "typer==0.15.1",
+    "typer==0.29.3",
     "jinja2==3.1.6",
-    "pandas==2.2.3",
+    "pandas==3.1.1",
 ]
 
 [project.optional-dependencies]
@@ -27,8 +27,8 @@ dev = [
     "pytest==9.2.0",
     "pytest-mock==3.14.0",
     "black==26.10.1",
-    "ruff==0.8.4",
-    "mypy==1.14.1",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
     "setuptools==84.2.1",
     "bandit==1.9.4",
     "pip-audit==2.10.1",

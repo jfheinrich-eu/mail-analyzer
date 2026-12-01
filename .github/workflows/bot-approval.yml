@@ -5,7 +5,7 @@ on:
     workflows: [CI, CodeQL]
     types: [completed]
   pull_request_target:
-    types: [ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
   checks: read
@@ -29,17 +29,57 @@ jobs:
 
           if ($eventName -eq 'pull_request_target') {
             $pullRequestNumber = $event.pull_request.number
-            Write-Output "Event: ready_for_review; PR #$pullRequestNumber"
+            Write-Output "Event: $($event.action); PR #$pullRequestNumber"
           }
           elseif ($eventName -eq 'workflow_run') {
-            $pullRequests = @($event.workflow_run.pull_requests | Where-Object { $null -ne $_ })
+            $workflowRun = $event.workflow_run
+            $workflowSha = $workflowRun.head_sha
+            $pullRequests = @($workflowRun.pull_requests | Where-Object { $null -ne $_ })
+
+            if ($pullRequests.Count -ne 1) {
+              $headRepository = $workflowRun.head_repository.full_name
+              $headBranch = $workflowRun.head_branch
+
+              if ($headRepository -ne $env:GITHUB_REPOSITORY -or
+                  [string]::IsNullOrWhiteSpace($headBranch)) {
+                Write-Output 'eligible=false' >> $env:GITHUB_OUTPUT
+                Write-Output 'Cannot safely resolve a PR: workflow run has no same-repository head branch.'
+                exit 0
+              }
+
+              $headOwner = $workflowRun.head_repository.owner.login
+              $head = '{0}:{1}' -f $headOwner, $headBranch
+              $pullRequests = @(
+                gh api -X GET "repos/$env:GITHUB_REPOSITORY/pulls" `
+                  -f state=open `
+                  -f "head=$head" `
+                  -f per_page=100 |
+                  ConvertFrom-Json
+              )
+              if ($LASTEXITCODE -ne 0) { throw 'Unable to find open pull requests for workflow run head.' }
+
+              if ($pullRequests.Count -ge 100) {
+                Write-Output 'eligible=false' >> $env:GITHUB_OUTPUT
+                Write-Output '100 or more open PRs match this head; skipping automated approval.'
+                exit 0
+              }
+
+              $pullRequests = @(
+                $pullRequests |
+                  Where-Object {
+                    $_.head.repo.full_name -eq $headRepository -and
+                    $_.head.sha -eq $workflowSha
+                  }
+              )
+            }
+
             if ($pullRequests.Count -ne 1) {
               Write-Output 'eligible=false' >> $env:GITHUB_OUTPUT
-              Write-Output "Expected exactly one associated PR, found $($pullRequests.Count)."
+              Write-Output "Expected one open PR matching head $workflowSha, found $($pullRequests.Count)."
               exit 0
             }
+
             $pullRequestNumber = $pullRequests[0].number
-            $workflowSha = $event.workflow_run.head_sha
             Write-Output "Event: workflow_run; PR #$pullRequestNumber"
           }
           else {
