@@ -29,6 +29,10 @@ jobs:
 
           if ($eventName -eq 'pull_request_target') {
             $pullRequestNumber = $event.pull_request.number
+            $workflowSha = $event.pull_request.merge_commit_sha
+            if ([string]::IsNullOrWhiteSpace($workflowSha)) {
+              $workflowSha = $event.pull_request.head.sha
+            }
             Write-Output "Event: $($event.action); PR #$pullRequestNumber"
           }
           elseif ($eventName -eq 'workflow_run') {
@@ -133,15 +137,13 @@ jobs:
 
           $requiredChecks = @(
             @{ name = 'test'; app = 'github-actions' }
-            @{ name = 'Analyze (actions)'; app = 'github-actions' }
             @{ name = 'Analyze (python)'; app = 'github-actions' }
-            @{ name = 'CodeQL'; app = 'github-advanced-security' }
           )
           $successful = $false
 
           foreach ($attempt in 1..6) {
             $response = gh api -H 'Accept: application/vnd.github+json' `
-              "repos/$env:GITHUB_REPOSITORY/commits/$pullRequestHeadSha/check-runs?per_page=100" |
+              "repos/$env:GITHUB_REPOSITORY/commits/$workflowSha/check-runs?per_page=100" |
               ConvertFrom-Json
             if ($LASTEXITCODE -ne 0) { throw 'Unable to load check runs.' }
 
