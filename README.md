@@ -35,3 +35,13 @@ These controls reduce risk but cannot eliminate compromise. They are requirement
 python -m pip install -e ".[dev]"
 python -m pytest
 ```
+
+## Login
+
+```bash
+mail-analyzer login
+```
+
+The first time the function is called, a device code is displayed.
+
+The second time the function is called, a silent login occurs via the token cache.

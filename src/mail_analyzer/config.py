@@ -17,6 +17,10 @@ if not APP_HOME.is_absolute():
 DATA_DIR = APP_HOME / "data"
 LOG_DIR = APP_HOME / "logs"
 REPORT_DIR = APP_HOME / "reports"
+GRAPH_SCOPES = [
+    "User.Read",
+    "Mail.Read",
+]
 
 
 class ConfigurationError(RuntimeError):
