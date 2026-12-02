@@ -1,39 +1,39 @@
 ---
 name: review-python
-description: Improve explicitly supplied Python files or directories for Python style, documentation, typing, and clean code, then run the repository's required quality checks.
+description: Review and improve explicitly supplied Python files or directories for PEP 8, PEP 257, typing and maintainability, with mandatory AST docstring validation and repository quality gates.
 argument-hint: "<file-or-directory> [<file-or-directory> ...]"
 disable-model-invocation: true
 ---
-Improve Python source code in the files or directories supplied as arguments, then validate the repository.
+# Review Python — 2.0.0
 
-## Arguments and scope
+## Scope and preflight
 
-- Require at least one path argument. If none is provided, ask the user which files or directories to process; do not assume the whole repository.
-- Resolve each path from the repository root unless it is absolute. Confirm each exists and is a file or directory before changing anything.
-- Treat supplied paths as the complete edit scope. For a directory, include its Python source and test files recursively; ignore generated files, virtual environments, caches, and non-Python files.
-- Do not modify files outside the supplied paths. If a required repository-wide check fails because of an out-of-scope file, report the exact failure and ask before expanding the edit scope.
-- Preserve existing user changes and unrelated behavior. Do not stage, commit, or discard files.
+- Require explicit paths; ask if absent. Resolve relative paths from the repository root. Reject nonexistent paths and non-Python files. Enumerate the exact Python files before editing, excluding generated files, caches, virtual environments and symlinks. Use explicit file paths for subsequent formatting and validation.
+- Read applicable repository instructions, configuration, target files and relevant tests. Inspect existing working-tree changes; preserve them. Do not stage, commit, revert or modify outside scope. Do not change dependencies or quality configuration without permission.
+- Locate `scripts/verify_docstrings.py` relative to this SKILL.md, not the repository root. If unavailable, stop and report the blocker. Run the validator on the exact file list before editing to establish baseline diagnostics. A failing baseline is not permission to change out-of-scope files.
 
-## Improve the Python code
+## Review and edit
 
-1. Read applicable repository instructions and inspect all in-scope Python files and relevant tests before editing.
-2. Follow the repository's configured conventions and official Python style and documentation guidance, including PEP 8 and PEP 257. Use clear names, focused functions, consistent formatting, and concise, accurate docstrings where appropriate.
-3. Improve type safety using precise annotations, appropriate standard or project types, and explicit handling of optional values and errors. Avoid `Any`, unchecked casts, broad exception handling, and silent fallbacks unless existing project conventions and a concrete need justify them.
-4. Apply clean-code improvements only when they clarify correctness or maintainability. Keep changes surgical, preserve public behavior, and do not perform unrelated refactoring.
-5. Add or adjust focused tests for behavior changed by the work. Use synthetic or mocked data; never access a real mailbox or expose credentials, token caches, or mailbox content.
-6. Format only in-scope Python paths with the project's configured Black formatter. Resolve lint and type issues in scope without suppressing meaningful diagnostics or weakening configuration.
+- Apply PEP 8 and PEP 257, precise typing and focused clean-code improvements. Read [standards](references/python-standards.md). Preserve public behavior and compatibility. Avoid unjustified Any, casts, broad exception handling and diagnostic suppression.
+- Add accurate docstrings to public modules, classes, functions and methods, and private definitions where useful. Update existing docstrings in place. A docstring must be the first AST statement in its owner body, before assignments, pass, imports or executable statements. For multiline declarations insert after the terminating colon, not after the first physical line. Preserve decorators, encoding declarations and shebangs.
+- Before each docstring edit, read the complete definition and anchor the edit to its first body statement. After editing, reread the actual saved file. Verify each intended owner using ast.get_docstring; compare the returned text with the intended text. Never rely on visual inspection or a successful edit tool response alone.
+- Add focused tests for changed behavior within scope. Use synthetic or mocked data; never access real mailboxes or expose credentials, token caches or mailbox content.
+- Format only the explicit in-scope files with Black. Do not run repository-wide auto-fixes.
 
-## Validation
+## Mandatory acceptance gates
 
-Run these commands from the repository root, in order, and report each result accurately:
+Run from the repository root using the project's Python environment. Substitute the actual validator path and exact file list; do not execute placeholders literally. Quote paths individually using the active shell's syntax.
 
-1. `ruff check .`
-2. `black . --check`
-3. `python -m pytest`
-4. `mypy src`
+1. `python <validator-path> --require-public <file1> <file2> ...`
+2. `ruff check .`
+3. `black . --check`
+4. `python -m pytest`
+5. `mypy src`
 
-Do not claim a command passed unless it completed successfully. If a tool is unavailable, report that explicitly; do not install dependencies or alter project configuration without authorization. If a check fails, inspect the diagnostics, fix in-scope causes, and rerun the failed check and any checks affected by the fix. For failures outside the supplied paths, leave those files untouched and ask before broadening scope.
+The AST validator is mandatory even when no docstrings were intentionally edited. DOC001 rejects standalone strings outside recognized docstring positions; DOC002 enforces the public documentation policy. Do not delete meaningful attribute or additional documentation merely to satisfy DOC001: report such intentional PEP 258 constructs as policy conflicts and request authorization for a different policy. Do not weaken the validator or skip files to obtain a pass.
+
+Record actual command and exit status. Missing tools, interrupted commands and unavailable results are not passes. Fix only in-scope causes. Allow at most three repair rounds after the initial validation; explain each round. After any edits rerun all five gates against the final state. If a failure is outside scope, or cannot be resolved within the limit, report it and ask before expanding scope. Never claim success unless every gate passes and intended docstrings were verified. Review the final diff for unrelated changes and scope violations.
 
 ## Report
 
-Summarize the files changed and the meaningful improvements. List all four checks with pass/fail/not-run status and include any remaining failures or scope limitations.
+Include scope, files changed, substantive improvements, docstring verification results, five gate results (PASS / FAIL / NOT RUN), exit codes, remaining diagnostics, baseline issues, repair rounds and limitations. Distinguish tool-verified facts from qualitative judgments. Overall status: PASS only when all acceptance criteria are met; otherwise INCOMPLETE or FAIL.
