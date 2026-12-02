@@ -1,3 +1,5 @@
+"""Load and save the local MSAL token cache."""
+
 from pathlib import Path
 
 from msal import SerializableTokenCache
@@ -6,8 +8,7 @@ CACHE_FILE = Path(__file__).parent.parent.parent.parent / "data" / "token_cache.
 
 
 def load_cache() -> SerializableTokenCache:
-    """Load the token cache from a file."""
-
+    """Load the local token cache, returning an empty cache if it is absent."""
     cache = SerializableTokenCache()
     if CACHE_FILE.exists():
         with open(CACHE_FILE, "rb") as f:
@@ -16,8 +17,7 @@ def load_cache() -> SerializableTokenCache:
 
 
 def save_cache(cache: SerializableTokenCache) -> None:
-    """Save the token cache to a file."""
-
+    """Persist the local token cache when its state has changed."""
     if cache.has_state_changed:
         CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
         with open(CACHE_FILE, "wb") as f:

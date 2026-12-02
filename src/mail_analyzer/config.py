@@ -1,3 +1,5 @@
+"""Application settings and secure data-directory setup."""
+
 from __future__ import annotations
 
 import os
@@ -29,6 +31,8 @@ class ConfigurationError(RuntimeError):
 
 @dataclass(frozen=True)
 class Settings:
+    """Configuration values used by authentication, storage, and logging."""
+
     client_id: str
     tenant_id: str
     database_url: str
@@ -36,12 +40,13 @@ class Settings:
 
 
 def get_log_level() -> str:
+    """Return the configured log level name, defaulting to INFO."""
     return os.getenv("LOG_LEVEL", "INFO")
 
 
 def _require(name: str) -> str:
+    """Return a required environment variable or raise ConfigurationError."""
     value = os.getenv(name)
-
     if not value:
         raise ConfigurationError(f"Environment variable '{name}' is missing.")
 
@@ -49,6 +54,11 @@ def _require(name: str) -> str:
 
 
 def load_settings() -> Settings:
+    """Load application settings from environment variables.
+
+    Raises:
+        ConfigurationError: If a required environment variable is missing.
+    """
     return Settings(
         client_id=_require("CLIENT_ID"),
         tenant_id=_require("TENANT_ID"),
@@ -61,6 +71,11 @@ def load_settings() -> Settings:
 
 
 def ensure_app_directories() -> None:
+    """Create application directories with restrictive POSIX permissions.
+
+    Raises:
+        ConfigurationError: If an application directory is a symbolic link.
+    """
     for directory in (APP_HOME, DATA_DIR, LOG_DIR, REPORT_DIR):
         if directory.is_symlink():
             raise ConfigurationError(
