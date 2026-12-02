@@ -1,0 +1,5 @@
+name: Mail Analyzer first-party Python code
+
+paths:
+  - src
+  - tests
