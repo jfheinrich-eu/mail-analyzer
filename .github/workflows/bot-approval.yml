@@ -4,8 +4,6 @@ on:
   workflow_run:
     workflows: [CI, CodeQL]
     types: [completed]
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
   checks: read
@@ -27,15 +25,7 @@ jobs:
           $pullRequestNumber = $null
           $workflowSha = $null
 
-          if ($eventName -eq 'pull_request_target') {
-            $pullRequestNumber = $event.pull_request.number
-            $workflowSha = $event.pull_request.merge_commit_sha
-            if ([string]::IsNullOrWhiteSpace($workflowSha)) {
-              $workflowSha = $event.pull_request.head.sha
-            }
-            Write-Output "Event: $($event.action); PR #$pullRequestNumber"
-          }
-          elseif ($eventName -eq 'workflow_run') {
+          if ($eventName -eq 'workflow_run') {
             $workflowRun = $event.workflow_run
             $workflowSha = $workflowRun.head_sha
             $pullRequests = @($workflowRun.pull_requests | Where-Object { $null -ne $_ })
@@ -98,8 +88,7 @@ jobs:
           $notDraft = -not $pullRequest.draft
           $sameRepository = $pullRequest.head.repo.full_name -eq $env:GITHUB_REPOSITORY
           $isOpen = $pullRequest.state -eq 'open'
-          $isCurrentRun = $eventName -eq 'pull_request_target' -or
-            $workflowSha -eq $pullRequestHeadSha -or
+          $isCurrentRun = $workflowSha -eq $pullRequestHeadSha -or
             $workflowSha -eq $pullRequest.merge_commit_sha
 
           Write-Output "Eligibility: owner=$ownerMatches, nonDraft=$notDraft, sameRepository=$sameRepository, open=$isOpen, currentRun=$isCurrentRun"
