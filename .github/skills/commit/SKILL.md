@@ -43,6 +43,7 @@ Prepare and create reviewed atomic commits for the current repository. Follow al
 - Process only approved groups, one group per commit. Commit the existing staged group first when present; then stage each approved group using only its exact paths. This preserves unrelated staging and keeps groups separate.
 - Before every commit, compare the complete staged path list with that group's approved paths and inspect its complete staged diff. Do not proceed if paths differ or unrelated staged content is present.
 - Run `git diff --cached --check` and relevant focused checks for each group. Do not bypass hooks. On a failed check or hook, keep all current state, stop the sequence, and report which groups have and have not been committed.
+- For Python pytest checks, prefer `python -m pytest ...` over the bare `pytest` executable. A bare `pytest` can resolve to a different interpreter or virtual environment and produce misleading collection/import failures.
 - After each successful commit, verify its hash, subject, changed paths, and remaining staged/worktree state. Rejected and unselected files must remain uncommitted.
 - After all approved groups are committed, report every commit and the remaining worktree state.
 
