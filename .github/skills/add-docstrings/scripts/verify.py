@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check docstring-only edits against a saved original."""
+
 import argparse
 import ast
 import tokenize

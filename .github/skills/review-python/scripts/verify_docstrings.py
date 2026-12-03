@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate Python docstring placement and public documentation."""
+
 import argparse
 import ast
 import sys
