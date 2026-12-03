@@ -1,3 +1,5 @@
+"""Configure rotating file logging for the application."""
+
 from __future__ import annotations
 
 import logging
@@ -7,7 +9,6 @@ from logging.handlers import (
 
 from mail_analyzer.config import (
     LOG_DIR,
-    ConfigurationError,
     ensure_app_directories,
     get_log_level,
 )
@@ -16,15 +17,15 @@ _APP_HANDLER_NAME = "mail_analyzer"
 
 
 def _configured_log_level() -> int:
-    name = get_log_level().upper()
-    level = logging.getLevelNamesMapping().get(name)
-    if not isinstance(level, int):
-        raise ConfigurationError("LOG_LEVEL must be a valid logging level.")
-
-    return level
+    """Return the validated logging level from application settings."""
+    return get_log_level()
 
 
 def setup_logging() -> None:
+    """Configure root logging with a rotating application log file.
+
+    The application handler is added only once; subsequent calls update the log level.
+    """
     root_logger = logging.getLogger()
     root_logger.setLevel(_configured_log_level())
 

@@ -8,7 +8,7 @@ import pytest
 from mail_analyzer import config
 from mail_analyzer.config import (
     ConfigurationError,
-    load_settings,
+    load_graph_settings,
 )
 
 
@@ -19,7 +19,7 @@ def test_load_settings_success(
 
     monkeypatch.setenv("TENANT_ID", "tenant")
 
-    settings = load_settings()
+    settings = load_graph_settings()
 
     assert settings.client_id == "client"
     assert settings.tenant_id == "tenant"
@@ -88,4 +88,4 @@ def test_missing_client_id(
     monkeypatch.setenv("TENANT_ID", "tenant")
 
     with pytest.raises(ConfigurationError):
-        load_settings()
+        load_graph_settings()
