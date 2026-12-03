@@ -9,7 +9,6 @@ from logging.handlers import (
 
 from mail_analyzer.config import (
     LOG_DIR,
-    ConfigurationError,
     ensure_app_directories,
     get_log_level,
 )
@@ -18,13 +17,8 @@ _APP_HANDLER_NAME = "mail_analyzer"
 
 
 def _configured_log_level() -> int:
-    """Resolve the configured log level or raise ConfigurationError."""
-    name = get_log_level().upper()
-    level = logging.getLevelNamesMapping().get(name)
-    if not isinstance(level, int):
-        raise ConfigurationError("LOG_LEVEL must be a valid logging level.")
-
-    return level
+    """Return the validated logging level from application settings."""
+    return get_log_level()
 
 
 def setup_logging() -> None:
