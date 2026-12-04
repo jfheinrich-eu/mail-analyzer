@@ -28,6 +28,7 @@ if not APP_HOME.is_absolute():
 DATA_DIR = APP_HOME / "data"
 LOG_DIR = APP_HOME / "logs"
 REPORT_DIR = APP_HOME / "reports"
+DATABASE_FILE = DATA_DIR / "mail_analyzer.db"
 
 
 def ensure_app_directories() -> None:
@@ -123,7 +124,7 @@ def load_base_settings() -> BaseSettings:
     return BaseSettings(
         database_url=os.getenv(
             "DATABASE_URL",
-            f"sqlite:///{(DATA_DIR / 'mail_analyzer.db').as_posix()}",
+            f"sqlite:///{DATABASE_FILE.as_posix()}",
         ),
         log_level=os.getenv(
             "LOG_LEVEL",

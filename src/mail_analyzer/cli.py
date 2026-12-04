@@ -39,11 +39,16 @@ def login() -> None:
         print("Authentication failed.")
 
 
-@app.command()
-def db_init() -> None:
+@app.command(name="db-init")
+def db_init(
+    force: bool = typer.Option(
+        False,
+        help=("Allow initialization " "of existing database."),
+    ),
+) -> None:
     """Initialize the database schema."""
-    init_db()
-    print("Database initialized")
+    if init_db(force=force):
+        print("Database initialized")
 
 
 @app.command()

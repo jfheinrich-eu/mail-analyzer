@@ -1,9 +1,31 @@
 """SQLAlchemy models for senders and Outlook messages."""
 
-from sqlalchemy import Boolean, Integer, String
+from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mail_analyzer.database.base import Base
+
+
+class Account(Base):
+    """Mail account."""
+
+    __tablename__ = "accounts"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+    )
+
+    graph_id: Mapped[str] = mapped_column(
+        String(255),
+        unique=True,
+        nullable=False,
+    )
+
+    email: Mapped[str] = mapped_column(
+        String(320),
+        nullable=False,
+    )
 
 
 class Sender(Base):
@@ -42,6 +64,10 @@ class Message(Base):
         String(255),
         unique=True,
         nullable=False,
+    )
+
+    sender_id: Mapped[int | None] = mapped_column(
+        ForeignKey("senders.id"),
     )
 
     subject: Mapped[str] = mapped_column(
