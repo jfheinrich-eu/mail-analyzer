@@ -48,7 +48,7 @@ disallow_untyped_defs = true
 check_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["msal", "msal.*"]
+module = ["msal"]
 ignore_missing_imports = true
 
 [project.scripts]
