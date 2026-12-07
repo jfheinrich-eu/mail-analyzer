@@ -4,6 +4,11 @@
 
 # Mail Analyzer
 
+[![CI](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml/badge.svg)](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml)
+[![Coverage](https://img.shields.io/badge/coverage-71%25-brightgreen)](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
+[![Read-only](https://img.shields.io/badge/mailbox-read--only-success)](#security)
+
 Read-only Outlook Mailbox Analysis.
 
 ## Status
