@@ -8,6 +8,9 @@ import pytest
 from mail_analyzer import config
 from mail_analyzer.config import (
     ConfigurationError,
+    get_database_file,
+    get_database_url,
+    load_base_settings,
     load_graph_settings,
 )
 
@@ -89,3 +92,39 @@ def test_missing_client_id(
 
     with pytest.raises(ConfigurationError):
         load_graph_settings()
+
+
+def test_get_database_url_uses_database_file_default(monkeypatch, tmp_path):
+    database_file = tmp_path / "mail_analyzer.db"
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(config, "DATABASE_FILE", database_file)
+
+    assert get_database_url() == f"sqlite:///{database_file.as_posix()}"
+    assert load_base_settings().database_url == get_database_url()
+
+
+def test_get_database_file_resolves_custom_sqlite_url(monkeypatch, tmp_path):
+    database_file = tmp_path / "custom" / "mail.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{database_file.as_posix()}")
+
+    assert get_database_file() == database_file
+
+
+def test_get_database_file_resolves_relative_sqlite_url(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///data/mail.db")
+
+    assert get_database_file() == tmp_path / "data" / "mail.db"
+
+
+@pytest.mark.parametrize(
+    "database_url",
+    [
+        "sqlite:///:memory:",
+        "sqlite:///file:shared?mode=memory&cache=shared&uri=true",
+        "sqlite:///file::memory:?cache=shared&uri=true",
+        "postgresql://user:password@localhost/mail_analyzer",
+    ],
+)
+def test_get_database_file_returns_none_for_non_file_databases(database_url):
+    assert get_database_file(database_url) is None
