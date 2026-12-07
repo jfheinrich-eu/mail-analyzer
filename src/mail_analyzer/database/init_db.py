@@ -2,8 +2,9 @@
 
 import mail_analyzer.database.models  # noqa: F401
 from mail_analyzer.config import (
-    DATABASE_FILE,
+    ConfigurationError,
     ensure_app_directories,
+    get_database_file,
 )
 from mail_analyzer.database.base import (
     Base,
@@ -21,22 +22,28 @@ def init_db(*, force: bool = False) -> bool:
     Create required directories and missing database tables.
     Args:
         force:
-            Allow initialization
-            when database already exists.
+            Allow reinitialization of an existing SQLite database file.
     """
+
+    database_file = get_database_file(engine.url)
+
+    if database_file is None and force:
+        raise ConfigurationError(
+            "Force reinitialization is only supported for file-backed SQLite databases."
+        )
 
     ensure_app_directories()
 
-    if DATABASE_FILE.exists():
+    if database_file is not None and database_file.exists():
         if not force:
             raise DatabaseAlreadyExistsError(
-                f"Database {DATABASE_FILE} already exists. Use --force to reinitialize."
+                f"Database {database_file} already exists. Use --force to reinitialize."
             )
 
         print()
         print("WARNING!")
         print()
-        print(f"The database {DATABASE_FILE} already exists.")
+        print(f"The database {database_file} already exists.")
         print("Reinitializing will delete all existing data.")
         print()
         print("Type 'overwrite' to continue, or anything else to cancel.")
@@ -49,7 +56,9 @@ def init_db(*, force: bool = False) -> bool:
 
             return False
 
-        DATABASE_FILE.unlink()
+        # SQLite may keep the old file open through pooled connections.
+        engine.dispose()
+        database_file.unlink()
 
     Base.metadata.create_all(bind=engine)
     return True

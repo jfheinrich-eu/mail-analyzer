@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.util import asbool
 
 load_dotenv()
 
@@ -114,6 +116,35 @@ def get_log_level() -> int:
     return logging.getLevelNamesMapping()[log_level]
 
 
+def get_database_url() -> str:
+    """Return the database URL, using a default if unset."""
+    return os.getenv(
+        "DATABASE_URL",
+        f"sqlite:///{DATABASE_FILE.as_posix()}",
+    )
+
+
+def get_database_file(database_url: str | URL | None = None) -> Path | None:
+    """Return the SQLite file path or reject URI paths that cannot be guarded."""
+    url = make_url(get_database_url() if database_url is None else database_url)
+    if url.get_backend_name() != "sqlite" or url.database in (None, "", ":memory:"):
+        return None
+
+    if url.database.startswith("file:"):
+        uri_flag = url.query.get("uri")
+        if isinstance(uri_flag, str) and asbool(uri_flag):
+            if url.database == "file::memory:" or url.query.get("mode") == "memory":
+                return None
+
+        raise ConfigurationError(
+            "Database initialization does not support SQLite file URIs. "
+            "Use a plain SQLite file path in DATABASE_URL."
+        )
+
+    database_path = Path(url.database)
+    return database_path if database_path.is_absolute() else Path.cwd() / database_path
+
+
 #
 # Loaders
 #
@@ -122,10 +153,7 @@ def get_log_level() -> int:
 def load_base_settings() -> BaseSettings:
     """Load database and logging settings, using defaults when unset."""
     return BaseSettings(
-        database_url=os.getenv(
-            "DATABASE_URL",
-            f"sqlite:///{DATABASE_FILE.as_posix()}",
-        ),
+        database_url=get_database_url(),
         log_level=os.getenv(
             "LOG_LEVEL",
             "INFO",
