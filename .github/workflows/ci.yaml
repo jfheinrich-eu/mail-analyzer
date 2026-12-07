@@ -12,11 +12,15 @@ jobs:
   test:
 
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.coverage.outputs.percent }}
 
     steps:
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -52,3 +56,69 @@ jobs:
 
       - name: Audit dependency vulnerabilities
         run: python -m pip_audit --strict --requirement /tmp/mail-analyzer-audit-requirements.txt
+
+      - name: Read coverage for the main badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: coverage
+        run: |
+          python - <<'PY'
+          import os
+          from decimal import Decimal
+          from xml.etree import ElementTree
+
+          rate = Decimal(ElementTree.parse("coverage.xml").getroot().attrib["line-rate"])
+          if not rate.is_finite() or not 0 <= rate <= 1:
+              raise SystemExit("Invalid coverage line rate")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"percent={rate * 100:.0f}", file=output)
+          PY
+
+  publish-coverage:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Publish coverage JSON
+        shell: bash
+        env:
+          COVERAGE_PERCENT: ${{ needs.test.outputs.coverage }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$COVERAGE_PERCENT" =~ ^([0-9]|[1-9][0-9]|100)$ ]]; then
+            echo "Invalid coverage percentage" >&2
+            exit 1
+          fi
+
+          badge_ref=refs/heads/coverage-badge
+          remote_badge=$(git ls-remote origin "$badge_ref")
+          parent=()
+          previous_tree=
+          if [[ -n "$remote_badge" ]]; then
+            git fetch --no-tags --depth=1 origin "$badge_ref"
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+            previous_tree=$(git rev-parse 'FETCH_HEAD^{tree}')
+          fi
+
+          blob=$(printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"brightgreen"}\n' \
+            "$COVERAGE_PERCENT" | git hash-object -w --stdin)
+          tree=$(printf '100644 blob %s\tcoverage.json\n' "$blob" | git mktree)
+          if [[ "$tree" == "$previous_tree" ]]; then
+            exit 0
+          fi
+
+          # A delayed run must not publish coverage for an older main commit.
+          current_main=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$current_main" != "$GITHUB_SHA" ]]; then
+            echo "main has advanced; skipping this badge update"
+            exit 0
+          fi
+
+          commit=$(git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" "${parent[@]}" -m "Update coverage badge")
+          git push origin "$commit:$badge_ref"

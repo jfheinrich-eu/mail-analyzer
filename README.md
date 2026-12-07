@@ -4,8 +4,8 @@
 
 # Mail Analyzer
 
-[![CI](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml/badge.svg)](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml)
-[![Coverage](https://img.shields.io/badge/coverage-71%25-brightgreen)](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml)
+[![CI](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml/badge.svg?branch=main&event=push)](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml?query=branch%3Amain)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjfheinrich-eu%2Fmail-analyzer%2Fcoverage-badge%2Fcoverage.json)](https://github.com/jfheinrich-eu/mail-analyzer/actions/workflows/ci.yaml?query=branch%3Amain)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
 [![Read-only](https://img.shields.io/badge/mailbox-read--only-success)](#security)
 
