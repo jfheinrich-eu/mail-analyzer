@@ -36,6 +36,7 @@ reports/*.html
 # Coverage
 
 .coverage
+coverage.xml
 htmlcov/
 
 # Mypy

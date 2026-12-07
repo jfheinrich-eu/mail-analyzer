@@ -14,32 +14,23 @@ Mail Analyzer is a read-only Outlook mailbox analysis tool.
 Graph API -> SQLite -> Analysis -> Reporting
 
 ## Milestones
-### M1 Repository Foundation (Completed)
-Bootstrap, config, logging, CI, linting.
 
-### M2 Authentication Foundation (Completed)
-MSAL device flow, token cache, silent login.
+See the [GitHub milestones](https://github.com/jfheinrich-eu/mail-analyzer/milestones) for issue assignments and the linked tracking issues for delivery status.
 
-### M3 Database Foundation (In Progress)
-SQLite, SQLAlchemy models, safe initialization, migrations.
+### M1 - Foundation
+Repository setup, configuration, logging, CI, and quality checks. [Tracking issue #20](https://github.com/jfheinrich-eu/mail-analyzer/issues/20)
 
-### M4 Graph Integration (In Progress)
-Graph client, retry handling, whoami command.
+### M2 - Authentication & Graph
+MSAL device flow, token cache, silent login, and the read-only Graph client foundation. [Tracking issue #21](https://github.com/jfheinrich-eu/mail-analyzer/issues/21)
 
-### M5 Mailbox Discovery
-Folder inventory, counts, mailbox metadata.
+### M3 - Persistence & Discovery
+SQLite models, session management, safe database initialization, and mailbox discovery. Validate account lookup, folder inventory, and message counts before starting the import. [Tracking issue #22](https://github.com/jfheinrich-eu/mail-analyzer/issues/22)
 
-### M6 Mail Import
-Accounts, folders, senders, messages.
+### M4 - Import Engine
+Import account, folder, sender, and message metadata into SQLite with pagination and incremental processing. [Tracking issue #23](https://github.com/jfheinrich-eu/mail-analyzer/issues/23)
 
-### M7 Analysis Engine
-Statistics and cleanup analysis.
+### M5 - Analysis & Recommendations
+Analyze mailbox activity and score actionable recommendations. [Tracking issue #24](https://github.com/jfheinrich-eu/mail-analyzer/issues/24)
 
-### M8 Recommendation Engine
-Rule recommendations and scoring.
-
-### M9 Reporting
-HTML and CSV reports.
-
-### M10 Hardening
-Performance, documentation, release preparation.
+### M6 - Reporting & Release
+Generate HTML and CSV reports, finish user documentation, validate the MVP, and prepare the release. [Tracking issue #25](https://github.com/jfheinrich-eu/mail-analyzer/issues/25)

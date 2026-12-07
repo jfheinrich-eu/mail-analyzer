@@ -26,16 +26,7 @@ Area:
 - area:documentation
 
 ## Milestones
-M1 Repository Foundation
-M2 Authentication Foundation
-M3 Database Foundation
-M4 Graph Integration
-M5 Mailbox Discovery
-M6 Mail Import
-M7 Analysis Engine
-M8 Recommendation Engine
-M9 Reporting
-M10 Hardening
+Use the milestones in the [project roadmap](project-roadmap.md).
 
 ## Mandatory Issue Template
 Title
@@ -49,6 +40,5 @@ Labels
 Milestone
 
 ## Existing State
-M1 and M2 completed.
-M3 and M4 in progress.
-Do not recreate completed issues.
+Read the tracking issues linked in the roadmap and check the existing GitHub
+issues before creating new ones. Do not recreate existing issues.
