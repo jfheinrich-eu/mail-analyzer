@@ -13,31 +13,30 @@ from mail_analyzer.config import (
     load_base_settings,
 )
 
-settings = load_base_settings()
 
-engine = create_engine(
-    settings.database_url,
-    echo=False,
-)
-
-
-@event.listens_for(
-    Engine,
-    "connect",
-)
-def enable_foreign_keys(
+def _enable_sqlite_foreign_keys(
     dbapi_connection: Connection,
-    connection_record: ConnectionPoolEntry,
+    _connection_record: ConnectionPoolEntry,
 ) -> None:
-    """Enable foreign key support for SQLite."""
+    """Enable foreign keys before the SQLite connection starts a transaction."""
+    previous_mode = dbapi_connection.autocommit
+    dbapi_connection.autocommit = True
+    try:
+        dbapi_connection.execute("PRAGMA foreign_keys=ON").close()
+    finally:
+        dbapi_connection.autocommit = previous_mode
 
-    cursor = dbapi_connection.cursor()
 
-    cursor.execute("PRAGMA foreign_keys=ON")
+def create_database_engine(database_url: str) -> Engine:
+    """Create an application engine with SQLite foreign-key enforcement."""
+    database_engine = create_engine(database_url, echo=False)
+    if database_engine.dialect.name == "sqlite":
+        event.listen(database_engine, "connect", _enable_sqlite_foreign_keys)
+    return database_engine
 
-    cursor.close()
 
-
+settings = load_base_settings()
+engine = create_database_engine(settings.database_url)
 SessionLocal = sessionmaker(
     bind=engine,
 )
