@@ -59,3 +59,7 @@ mail-analyzer whoami
 The first sign-in displays a device code. Later sign-ins can use the local token cache.
 
 `whoami` retrieves the current user's profile with Graph `GET /me`.
+
+## License
+
+Mail Analyzer's code is licensed under [AGPL-3.0-only](LICENSE).
