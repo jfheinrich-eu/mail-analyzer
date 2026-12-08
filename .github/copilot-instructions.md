@@ -1,5 +1,7 @@
 # Copilot Instructions
 
+Follow the [repository instructions](../AGENTS.md) for engineering, verification, and licensing.
+
 ## Communication
 
 - Write source code, comments, identifiers, and repository documentation in English.
@@ -24,12 +26,15 @@
 ## Engineering
 
 - Make focused changes and follow existing Python conventions and dependency pins in `pyproject.toml`.
+- Write original code and documentation. Do not copy, translate, or closely paraphrase third-party implementation code from repositories, examples, snippets, or generated suggestions. Use external documentation to understand APIs and implement them independently.
+- Ask for explicit approval before importing or vendoring third-party source. Preserve existing copyright and SPDX notices.
 - Preserve type safety and surface errors explicitly; avoid broad exception handling and silent fallbacks.
 - Add focused tests for behavior changes. Run relevant tests and available lint/type checks; report exactly what ran.
 - Keep documentation consistent with implemented behavior and the read-only product boundary.
 
 ## Git
 
+- Use imperative English Conventional Commits. Keep commits atomic and follow the repository's commit approval workflow.
 - Do not discard user changes, rewrite history, or push without explicit approval.
 - Do not commit unless asked. Never commit credentials, tokens, personal mailbox data, generated files, or local environment files.
 
