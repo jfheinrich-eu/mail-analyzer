@@ -14,7 +14,7 @@ authors = [{ name = "Jörg Heinrich", email = "contact@jfheinrich.eu" }]
 
 dependencies = [
     "click==8.5.1",
-    "cryptography==50.0.2",
+    "cryptography==51.0.1",
     "msal==1.39.0",
     "requests==2.34.2",
     "sqlalchemy==2.1.10",
