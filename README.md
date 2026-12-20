@@ -63,3 +63,8 @@ The first sign-in displays a device code. Later sign-ins can use the local token
 ## License
 
 Mail Analyzer's code is licensed under [AGPL-3.0-only](LICENSE).
+
+## Provenance
+
+- Jörg Heinrich wrote the [Bot Approval workflow](.github/workflows/bot-approval.yml) and reuses it across his projects.
+- The images and logos in [`assets/`](assets/) were created with ChatGPT.
