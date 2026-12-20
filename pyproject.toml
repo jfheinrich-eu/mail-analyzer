@@ -14,8 +14,8 @@ authors = [{ name = "Jörg Heinrich", email = "contact@jfheinrich.eu" }]
 
 dependencies = [
     "click==8.5.1",
-    "cryptography==50.0.2",
-    "msal==1.39.0",
+    "cryptography==51.0.1",
+    "msal==1.40.0",
     "requests==2.34.2",
     "sqlalchemy==2.1.10",
     "python-dotenv==1.2.4",
@@ -31,7 +31,7 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-mock==3.17.0",
     "black==26.12.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "mypy==2.4.1",
     "setuptools==84.2.1",
     "bandit==1.9.4",
