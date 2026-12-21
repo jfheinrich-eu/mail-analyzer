@@ -1,21 +1,60 @@
 name: Mail Analyzer PR labeler
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 
 jobs:
   label:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path == '.github/workflows/ci.yaml'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
+      - name: Find current pull requests for the CI run
+        id: pull-requests
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # Resolve from GitHub metadata. Fork runs may omit pull_requests.
+          head_repo_id=$(jq -r '.workflow_run.head_repository.id // empty' "$GITHUB_EVENT_PATH")
+          owner=$(jq -r '.workflow_run.head_repository.owner.login // empty' "$GITHUB_EVENT_PATH")
+          branch=$(jq -r '.workflow_run.head_branch // empty' "$GITHUB_EVENT_PATH")
+          sha=$(jq -r '.workflow_run.head_sha // empty' "$GITHUB_EVENT_PATH")
+          if [[ -z "$head_repo_id" || -z "$owner" || -z "$branch" || -z "$sha" ]]; then
+            echo "The CI run has no complete head repository metadata."
+            exit 0
+          fi
+
+          numbers=$(
+            gh api --paginate --slurp --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+              -f state=open -f "head=$owner:$branch" -F per_page=100 |
+              jq -r --arg repository "$GITHUB_REPOSITORY" --argjson repo_id "$head_repo_id" \
+                --arg branch "$branch" --arg sha "$sha" '
+                  .[][] | select(
+                    .state == "open" and .base.repo.full_name == $repository and
+                    .head.repo.id == $repo_id and .head.ref == $branch and .head.sha == $sha
+                  ) | .number | select(type == "number" and . > 0 and . == floor)'
+          )
+          if [[ -z "$numbers" ]]; then
+            echo "No open pull request matches the current head of this CI run."
+            exit 0
+          fi
+          printf 'numbers<<PULL_REQUEST_NUMBERS\n%s\nPULL_REQUEST_NUMBERS\n' "$numbers" >> "$GITHUB_OUTPUT"
+
+      # With no checkout, labeler loads its configuration via the repository API.
       - name: Apply path labels
+        if: steps.pull-requests.outputs.numbers != ''
         uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7
         with:
           configuration-path: .github/labeler.yml
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ steps.pull-requests.outputs.numbers }}
           sync-labels: true
